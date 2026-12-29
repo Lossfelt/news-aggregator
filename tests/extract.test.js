@@ -1,9 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import { createRequire } from 'node:module';
 import { Readable } from 'node:stream';
+import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const fixture = readFileSync(new URL('./fixtures/article.html', import.meta.url), 'utf8');
@@ -88,4 +90,11 @@ test('offline article extraction through both application entry points', async (
       }
     });
   }
+});
+
+// Netlify kjører funksjonene uten require() av ES-moduler. Uten dette flagget
+// lastes en ESM-avhengighet fint lokalt og i CI, men krasjer i produksjon.
+test('extract-funksjonen lastes uten require(esm)', () => {
+  const path = fileURLToPath(new URL('../functions/extract.js', import.meta.url));
+  execFileSync(process.execPath, ['--no-experimental-require-module', '-e', 'require(process.argv[1])', path], { stdio: 'pipe' });
 });
