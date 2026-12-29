@@ -16,6 +16,10 @@ updates:
       time: "06:00"
       timezone: Europe/Oslo
     open-pull-requests-limit: 5
+    ignore:
+      # jsdom 27+ krasjer i Netlify Functions (ERR_REQUIRE_ESM).
+      - dependency-name: jsdom
+        update-types: ["version-update:semver-major"]
     groups:
       sikkerhetsoppdateringer:
         applies-to: security-updates
@@ -37,6 +41,10 @@ updates:
       time: "06:00"
       timezone: Europe/Oslo
     open-pull-requests-limit: 5
+    ignore:
+      # jsdom 27+ krasjer i Netlify Functions (ERR_REQUIRE_ESM).
+      - dependency-name: jsdom
+        update-types: ["version-update:semver-major"]
     groups:
       sikkerhetsoppdateringer:
         applies-to: security-updates
