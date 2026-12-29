@@ -4,6 +4,8 @@ function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
 }
 
+let lastDebug; // MIDLERTIDIG
+
 async function callGemini(model, prompt, apiKey) {
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -25,6 +27,12 @@ async function callGemini(model, prompt, apiKey) {
   }
 
   const data = await response.json();
+  lastDebug = {
+    model,
+    finishReason: data.candidates?.[0]?.finishReason,
+    parts: (data.candidates?.[0]?.content?.parts || []).map(p => ({ keys: Object.keys(p), length: p.text?.length ?? null, thought: !!p.thought })),
+    usage: data.usageMetadata,
+  };
   const summary = data.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!summary) throw new Error('Tomt svar');
   return summary;
@@ -72,7 +80,7 @@ exports.handler = async (event) => {
   }
 
   try {
-    const { text, title, type } = JSON.parse(event.body);
+    const { text, title, type, debug } = JSON.parse(event.body);
 
     if (!text) {
       return { statusCode: 400, headers, body: JSON.stringify({ error: 'Tekst er påkrevd' }) };
@@ -87,7 +95,7 @@ exports.handler = async (event) => {
     const prompt = `Oppsummer ${typeLabel} på norsk.\n\nTittel: ${title}\n\n${truncatedText}\n\nGi meg:\n1. Kort oppsummering (2-3 setninger)\n2. Hovedpunkter (3-5 kulepunkter)\n3. Viktigste innsikter`;
 
     const summary = await getSummary(prompt, apiKey);
-    return { statusCode: 200, headers, body: JSON.stringify({ summary }) };
+    return { statusCode: 200, headers, body: JSON.stringify({ summary, ...(debug && { debug: lastDebug }) }) };
   } catch (error) {
     console.error('Summarize error:', error);
     return { statusCode: 502, headers, body: JSON.stringify({ error: error.message }) };
