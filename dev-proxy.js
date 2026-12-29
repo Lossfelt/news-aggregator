@@ -486,7 +486,11 @@ async function callGemini(model, prompt, apiKey) {
   }
 
   const data = await response.json();
-  const summary = data.candidates?.[0]?.content?.parts?.[0]?.text;
+  // Gemini kan dele svaret i flere deler, så alle må slås sammen.
+  const summary = (data.candidates?.[0]?.content?.parts || [])
+    .filter(part => !part.thought)
+    .map(part => part.text || '')
+    .join('');
   if (!summary) throw new Error('Tomt svar');
   return summary;
 }
