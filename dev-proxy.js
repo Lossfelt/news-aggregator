@@ -459,7 +459,7 @@ async function extractArticle(url, title, feedDescription) {
   }
 }
 
-const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-2.0-flash'];
+const GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3.8-flash'];
 
 function sleep(ms) {
   return new Promise(r => setTimeout(r, ms));
@@ -473,7 +473,7 @@ async function callGemini(model, prompt, apiKey) {
       headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         contents: [{ parts: [{ text: prompt }] }],
-        generationConfig: { maxOutputTokens: 8192, thinkingConfig: { thinkingBudget: 0 } },
+        generationConfig: { maxOutputTokens: 8192 },
       }),
     }
   );
