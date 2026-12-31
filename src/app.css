@@ -532,9 +532,11 @@ article h2 a:hover {
   background: transparent;
   border: none;
   color: var(--text-muted);
-  font-size: 1.5rem;
+  font-size: 2.5rem;
   cursor: pointer;
-  padding: 0;
+  width: 3rem;
+  height: 3rem;
+  margin: -0.5rem -0.5rem -0.5rem 0;
   line-height: 1;
   flex-shrink: 0;
 }
