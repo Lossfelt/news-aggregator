@@ -11,6 +11,9 @@
   let errors = $state([]);
   let filter = $state('all');
   let sourceFilter = $state(null);
+  // Artikler som er merket i den viste listen blir stående i ulest-visningen
+  // til listen velges på nytt, så et feiltrykk kan angres.
+  let keptVisible = $state([]);
   let lastVisit = $state(getLastVisit());
   let showMarkAsReadMenu = $state(false);
   let showSources = $state(false);
@@ -45,7 +48,7 @@
     }
 
     if (filter === 'unread') {
-      result = result.filter(a => !(a.id in readArticles));
+      result = result.filter(a => !(a.id in readArticles) || keptVisible.includes(a.id));
     }
 
     return result;
@@ -71,6 +74,7 @@
     loadingStatus = 'Henter feeds...';
     errors = [];
     articles = [];
+    keptVisible = [];
 
     // Sync from server before reading local state
     await syncFromServer();
@@ -101,7 +105,14 @@
     updateLastVisit();
   }
 
+  function showList(nextFilter, nextSource) {
+    filter = nextFilter;
+    sourceFilter = nextSource;
+    keptVisible = [];
+  }
+
   function handleToggleRead(articleId) {
+    keptVisible.push(articleId);
     toggleRead(articleId);
     readArticles = getReadArticles();
     syncToServer();
@@ -353,10 +364,10 @@ Gi meg:
   </header>
 
   <nav class="filters">
-    <button class:active={filter === 'all' && !sourceFilter} onclick={() => { filter = 'all'; sourceFilter = null; }}>
+    <button class:active={filter === 'all' && !sourceFilter} onclick={() => showList('all', null)}>
       Alle
     </button>
-    <button class:active={filter === 'unread' && !sourceFilter} onclick={() => { filter = 'unread'; sourceFilter = null; }}>
+    <button class:active={filter === 'unread' && !sourceFilter} onclick={() => showList('unread', null)}>
       Uleste ({unreadCount})
     </button>
     <button class="sources-toggle" onclick={() => { showSources = !showSources; if (!showSources) editingSources = false; }}>
@@ -424,7 +435,7 @@ Gi meg:
           <button
             class="source-item"
             class:active={sourceFilter === source.name}
-            onclick={() => { sourceFilter = sourceFilter === source.name ? null : source.name; }}
+            onclick={() => showList(filter, sourceFilter === source.name ? null : source.name)}
           >
             <span class="source-name">{source.name}</span>
             <span class="source-count">{count}</span>
